@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Filter Recipes</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #222;
+            color: #f5f5f5;
+        }
+
+        .page {
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* main 4-column layout */
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .filter-column {
+            border: 1px solid #555;
+            padding: 16px;
+            background: #252525;
+        }
+
+        .filter-column h2 {
+            margin-top: 0;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .option {
+            margin: 16px 0;
+            font-size: 16px;
+        }
+
+        .option input {
+            margin-right: 8px;
+        }
+
+        .actions {
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        button {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: 1px solid #777;
+            background: #3a3a3a;
+            color: #f5f5f5;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <h1>Filter Recipes</h1>
+
+    <form id="filterForm">
+        <div class="filter-grid">
+
+            <!-- Dietary Preferences -->
+            <div class="filter-column">
+                <h2>Dietary Preferences</h2>
+
+                <div class="option">
+                    <input type="checkbox" id="veg" name="diet" value="vegetarian">
+                    <label for="veg">Vegetarian</label>
+                </div>
+
+                <div class="option">
+                    <input type="checkbox" id="vegan" name="diet" value="vegan">
+                    <label for="vegan">Vegan</label>
+                </div>
+
+                <div class="option">
+                    <input type="checkbox" id="gf" name="diet" value="gluten-free">
+                    <label for="gf">Gluten-Free</label>
+                </div>
+            </div>
+
+            <!-- Exclude Ingredients -->
+            <div class="filter-column">
+                <h2>Exclude Ingredients</h2>
+
+                <div class="option">
+                    <input type="checkbox" id="noNuts" name="exclude" value="no-nuts">
+                    <label for="noNuts">No Nuts</label>
+                </div>
+
+                <div class="option">
+                    <input type="checkbox" id="noDairy" name="exclude" value="no-dairy">
+                    <label for="noDairy">No Dairy</label>
+                </div>
+
+                <div class="option">
+                    <input type="checkbox" id="noSeafood" name="exclude" value="no-seafood">
+                    <label for="noSeafood">No Seafood</label>
+                </div>
+            </div>
+
+            <!-- Meal Type -->
+            <div class="filter-column">
+                <h2>Meal Type</h2>
+
+                <div class="option">
+                    <input type="checkbox" id="breakfast" name="meal" value="breakfast">
+                    <label for="breakfast">Breakfast</label>
+                </div>
+
+                <div class="option">
+                    <input type="checkbox" id="dinner" name="meal" value="dinner">
+                    <label for="dinner">Dinner</label>
+                </div>
+            </div>
+
+            <!-- Difficulty -->
+            <div class="filter-column">
+                <h2>Difficulty</h2>
+
+                <div class="option">
+                    <input type="checkbox" id="easy" name="difficulty" value="easy">
+                    <label for="easy">Easy</label>
+                </div>
+
+                <div class="option">
+                    <input type="checkbox" id="medium" name="difficulty" value="medium">
+                    <label for="medium">Medium</label>
+                </div>
+
+                <div class="option">
+                    <input type="checkbox" id="hard" name="difficulty" value="hard">
+                    <label for="hard">Hard</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="actions">
+            <button type="submit">Apply Filters</button> 
+            <button type="button" onclick="goBack()">Back to Home</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Helper function: returns all checked values under a category--
+    
+function getCheckedValues(name) {
+    return [...document.querySelectorAll(`input[name="${name}"]:checked`)]
+           .map(cb => cb.value);
+}
+
+// When user clicks "Apply Filters"
+document.getElementById("filterForm").addEventListener("submit", function(e) {
+    e.preventDefault(); // stops page refresh
+
+    // Capture selected options
+    const filters = {
+        diet:      getCheckedValues("diet"),
+        exclude:   getCheckedValues("exclude"),
+        meal:      getCheckedValues("meal"),
+        difficulty:getCheckedValues("difficulty")
+    };
+
+    // Save filter choices for BrowsePage to read
+    localStorage.setItem("recipeFilters", JSON.stringify(filters));
+
+    // Send user to browse page
+    window.location.href = "browsePage.html";
+});
+   
+    function goBack() {
+        // go back to your displayPage
+        window.location.href = "displayPage.html"; // change name if your file is different
+    }
+</script>
+</body>
+</html>

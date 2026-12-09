@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Meal Planner</title>
+    <style>
+        body{
+            margin:0;
+            font-family:Arial, sans-serif;
+            background:#222;
+            color:#f5f5f5;
+        }
+        .container{
+            padding:20px;
+        }
+        h1{
+            text-align:center;
+            margin-bottom:10px;
+        }
+        .top-bar{
+            display:flex;
+            justify-content:center;
+            gap:10px;
+            margin-bottom:20px;
+        }
+        button{
+            padding:8px 14px;
+            border-radius:4px;
+            border:1px solid #777;
+            background:#3a3a3a;
+            color:#f5f5f5;
+            cursor:pointer;
+            font-size:14px;
+        }
+        button:hover{
+            background:#555;
+        }
+
+        .layout{
+            display:grid;
+            grid-template-columns: 2fr 1fr;
+            gap:20px;
+        }
+
+        /* Week view */
+        .week-view{
+            background:#252525;
+            padding:15px;
+            border-radius:6px;
+        }
+        .week-view h2{
+            margin-top:0;
+        }
+        .day-block{
+            border-top:1px solid #444;
+            padding:8px 0;
+        }
+        .day-name{
+            font-weight:bold;
+        }
+        .meal-list{
+            margin-left:15px;
+            margin-top:4px;
+        }
+        .meal-item{
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:6px;
+            font-size:14px;
+        }
+        .remove-btn{
+            background:#803333;
+            border:1px solid #aa5555;
+        }
+        .remove-btn:hover{
+            background:#a94444;
+        }
+
+        /* Add meal panel */
+        .right-panel{
+            background:#252525;
+            padding:15px;
+            border-radius:6px;
+        }
+        .panel-section h3{
+            margin-top:0;
+        }
+        label, select{
+            display:block;
+            width:100%;
+        }
+        select{
+            margin:4px 0 10px;
+            padding:6px;
+            border-radius:4px;
+            border:1px solid #555;
+            background:#333;
+            color:#f5f5f5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Weekly Meal Planner</h1>
+
+    <!-- Menu (Same as Java plannerMenu) -->
+    <div class="top-bar">
+        <button onclick="showWeekPlan()">View Week</button>
+        <button onclick="focusAdd()">Add Meal</button>
+        <button onclick="clearPlan()">Clear Week</button>
+        <button onclick="goBack()">Back</button>
+    </div>
+
+    <div class="layout">
+        
+        <!-- LEFT SIDE — Week view -->
+        <div class="week-view">
+            <h2>Meals This Week</h2>
+            <div id="weekContainer"></div>
+        </div>
+
+        <!-- RIGHT SIDE — Add Meal -->
+        <div class="right-panel" id="addSection">
+            <h3>Add Meal to Day</h3>
+
+            <label for="daySelect">Select Day:</label>
+            <select id="daySelect"></select>
+
+            <label for="recipeSelect">Select Recipe:</label>
+            <select id="recipeSelect"></select>
+
+            <button onclick="addMeal()">Add Meal</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ------------------ Sample Recipes (Replace with DB later) ------------------ */
+const recipes = [
+    { id:1, title:"Spicy Garlic Ramen",     category:"Dinner"     },
+    { id:2, title:"Vegan Buddha Bowl",      category:"Dinner"     },
+    { id:3, title:"Gluten-Free Pancakes",   category:"Breakfast"  },
+    { id:4, title:"Lemon Herb Chicken",     category:"Dinner"     }
+];
+
+/* ------------------ Week Storage (same as Java Map<String,List>) ------------------ */
+const defaultWeek = {
+    Monday:[], Tuesday:[], Wednesday:[], Thursday:[],
+    Friday:[], Saturday:[], Sunday:[]
+};
+
+function loadWeek(){ return JSON.parse(localStorage.getItem("weekPlan") ?? JSON.stringify(defaultWeek)); }
+function saveWeek(){ localStorage.setItem("weekPlan",JSON.stringify(weekPlan)); }
+
+let weekPlan = loadWeek();
+
+/* ---------------- Dropdown Init ----------------*/
+const daySelect = document.getElementById("daySelect");
+const recipeSelect = document.getElementById("recipeSelect");
+
+["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"].forEach(d=>{
+    const o=document.createElement("option"); o.value=o.text=d; daySelect.appendChild(o);
+});
+
+recipes.forEach(r=>{
+    const o=document.createElement("option"); o.value=r.id; o.text=`${r.title} (${r.category})`; recipeSelect.appendChild(o);
+});
+
+/* ---------------- Display Week (Java → viewWeekPlan) ---------------- */
+function showWeekPlan(){
+    const box=document.getElementById("weekContainer");
+    box.innerHTML="";
+    
+    let empty=true;
+    for(const day in weekPlan){
+        const div=document.createElement("div");
+        div.className="day-block";
+        div.innerHTML=`<div class='day-name'>${day}:</div>`;
+        
+        if(weekPlan[day].length===0){
+            div.innerHTML+=`<div class='meal-list empty-msg'>(no meals)</div>`;
+        } else {
+            empty=false;
+            weekPlan[day].forEach((id,index)=>{
+                const meal=recipes.find(r=>r.id===id)?.title ?? "Unknown";
+                div.innerHTML+=`
+                    <div class='meal-list meal-item'>
+                        <span>${index+1}. ${meal}</span>
+                        <button class='remove-btn' onclick="removeMeal('${day}',${index})">Remove</button>
+                    </div>`;
+            });
+        }
+        box.appendChild(div);
+    }
+}
+
+/* ---------------- Add Meal ---------------- */
+function addMeal(){
+    const day = daySelect.value;
+    const id  = Number(recipeSelect.value);
+
+    weekPlan[day].push(id);
+    saveWeek();
+    showWeekPlan();
+    alert("Meal added to "+day);
+}
+
+/* ---------------- Remove Meal ---------------- */
+function removeMeal(day,index){
+    weekPlan[day].splice(index,1);
+    saveWeek();
+    showWeekPlan();
+}
+
+/* ---------------- Clear Week (Java clearPlan) ---------------- */
+function clearPlan(){
+    if(confirm("Clear entire week?")){
+        weekPlan={...defaultWeek};
+        saveWeek();
+        showWeekPlan();
+    }
+}
+
+/* ---------------- Navigation Buttons ---------------- */
+function focusAdd(){ document.getElementById("addSection").scrollIntoView({behavior:"smooth"}); }
+function goBack(){ window.location.href="displayPage.html"; }
+
+/* ---------------- Load week on open ---------------- */
+showWeekPlan();
+</script>
+</body>
+</html>
+
+

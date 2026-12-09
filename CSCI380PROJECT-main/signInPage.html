@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FOODIE | Sign In / Create Account</title>
+<style>
+    body{
+        margin:0;
+        background:#1f1f1f;
+        font-family:Arial, sans-serif;
+        color:#fff;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+    }
+    .box{
+        width:350px;
+        background:#2c2c2c;
+        padding:28px;
+        border-radius:10px;
+        box-shadow:0 0 15px rgba(0,0,0,0.5);
+        text-align:center;
+    }
+    input{
+        width:100%;
+        padding:10px;
+        margin-top:12px;
+        border:none;
+        border-radius:6px;
+        background:#3a3a3a;
+        color:#fff;
+    }
+    button{
+        width:100%;
+        padding:10px;
+        margin-top:14px;
+        background:#42ff78;
+        color:#222;
+        border:none;
+        border-radius:6px;
+        font-weight:bold;
+        cursor:pointer;
+    }
+    button:hover{
+        background:#ffaa6a;
+    }
+    .toggle{
+        margin-top:12px;
+        color:#bbb;
+        font-size:14px;
+        cursor:pointer;
+        text-decoration:underline;
+    }
+    .error{
+        margin-top:10px;
+        color:#ff6969;
+        font-size:14px;
+    }
+</style>
+</head>
+<body>
+
+<div class="box">
+    <h2 id="modeTitle">Create Account</h2>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <button id="actionBtn">Create Account</button>
+
+    <div id="toggleText" class="toggle">Already have an account? Sign in</div>
+    <div id="errorBox" class="error"></div>
+</div>
+
+
+<script>
+/*  ---------- MODE SWITCH (Sign Up <-> Login) ---------- */
+
+let mode = "signup"; // default is create account mode
+
+document.getElementById("toggleText").onclick = () => {
+    mode = (mode === "signup") ? "login" : "signup";
+    updateModeText();
+};
+
+function updateModeText(){
+    if(mode === "signup"){
+        document.getElementById("modeTitle").textContent = "Create Account";
+        document.getElementById("actionBtn").textContent = "Create Account";
+        document.getElementById("toggleText").textContent = "Already have an account? Sign in";
+    } else {
+        document.getElementById("modeTitle").textContent = "Sign In";
+        document.getElementById("actionBtn").textContent = "Sign In";
+        document.getElementById("toggleText").textContent = "Don't have an account? Create one";
+    }
+}
+updateModeText();
+
+
+/* ---------- SIGN UP / LOGIN ---------- */
+
+document.getElementById("actionBtn").onclick = () => {
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value.trim();
+    const error = document.getElementById("errorBox");
+
+    if(user === "" || pass === ""){
+        error.textContent = "Fields cannot be empty.";
+        return;
+    }
+
+    // SIGN UP MODE
+if(mode === "signup"){
+    // Always create/overwrite the user account
+    localStorage.setItem("FOODIE_USER", JSON.stringify({
+        username: user,
+        password: pass
+    }));
+
+    error.textContent = "Account created! Redirecting...";
+    setTimeout(() => window.location.href = "displayPage.html", 1000);
+    return;
+}
+
+//     if(mode === "signup"){
+//     if(localStorage.getItem("FOODIE_USER")){
+//         error.textContent = "Account already exists — sign in instead.";
+//         return;
+//     }
+
+//     localStorage.setItem("FOODIE_USER", JSON.stringify({username:user, password:pass}));
+
+//     error.textContent = "Account created! Redirecting...";
+//     setTimeout(()=> window.location.href="displayPage.html",1000);
+//     return;
+// }
+
+
+    // LOGIN MODE
+    else{
+        const saved = JSON.parse(localStorage.getItem("FOODIE_USER"));
+        if(!saved){ error.textContent="No account found — create one first."; return; }
+
+        if(user === saved.username && pass === saved.password){
+            error.textContent = "Login successful — redirecting...";
+            setTimeout(()=> window.location.href="displayPage.html",1000);
+        } else {
+            error.textContent = "Incorrect username or password.";
+        }
+    }
+};
+</script>
+
+</body>
+</html>

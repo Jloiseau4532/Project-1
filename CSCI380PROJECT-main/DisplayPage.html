@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>FOODIE Dashboard</title>
+    <style>
+        body{
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #222;
+            color: #f5f5f5;
+        }
+
+        .app{
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== TOP BAR ===== */
+        .top-bar{
+            display: grid;
+            grid-template-columns: 150px 1fr repeat(4, 120px);
+            gap: 10px;
+            padding: 8px 16px;
+            border-bottom: 1px solid #555;
+            align-items: center;
+            background: #2b2b2b;
+        }
+
+        .logo{
+            font-size: 22px;
+            font-style: italic;
+            font-weight: bold;
+        }
+
+        .search-input{
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #555;
+            background: #333;
+            color: #f5f5f5;
+        }
+
+        .top-btn, .side-btn{
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #777;
+            background: #3a3a3a;
+            color: #f5f5f5;
+            cursor: pointer;
+        }
+
+        .top-btn:hover, .side-btn:hover{
+            background: #555;
+        }
+
+        /* ===== MAIN AREA ===== */
+        .content{
+            flex: 1;
+            display: grid;
+            grid-template-columns: 230px 1fr;
+        }
+
+        .sidebar{
+            border-right: 1px solid #555;
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #252525;
+        }
+
+        .sidebar-top{
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .sidebar h3{
+            margin: 0;
+        }
+
+        .main-panel{
+            padding: 20px;
+        }
+
+        .main-panel h3{
+            margin-top: 0;
+        }
+
+        .bottom-btn-wrapper{
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+        <div class="logo">FOODIE</div>
+
+        <input id="searchInput" class="search-input" type="text" placeholder="Search recipes...">
+
+        <button class="top-btn" id="btnSearch">Search</button>
+        <button class="top-btn" id="btnAddRecipe">Add Recipe</button>
+        <button class="top-btn" id="btnProfile">Profile</button>
+        <button class="top-btn" id="btnLogout">Logout</button>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="content">
+        <!-- LEFT SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-top">
+                <h3>Dashboard:</h3>
+
+                <button class="side-btn" id="btnBrowse">Browse</button>
+                <button class="side-btn" id="btnFilter">Filter</button>
+                <button class="side-btn" id="btnMealPlanner">Meal Planner</button>
+            </div>
+
+            <div class="bottom-btn-wrapper">
+                <button class="side-btn" id="btnMyRecipes">My Recipes</button>
+            </div>
+        </aside>
+
+        <!-- MAIN PANEL -->
+        <main class="main-panel">
+            <h3>Trending:</h3>
+            <!-- You can add cards/list here later -->
+        </main>
+    </div>
+</div>
+
+<script>
+    // Simple button logic (replace alerts with real navigation later)
+    document.getElementById("btnSearch").addEventListener("click", () => {
+        const term = document.getElementById("searchInput").value;
+        alert("Searching for: " + term);
+    });
+
+    document.getElementById("btnAddRecipe").addEventListener("click", () => {
+        alert("Open Add Recipe form here");
+    });
+
+    document.getElementById("btnProfile").addEventListener("click", () => {
+    window.location.href = "profilePage.html"; // Make sure the file exists
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", () => {
+    // Remove session
+    localStorage.removeItem("FOODIE_USER");
+
+    // Redirect to sign-in page
+    window.location.href = "signInPage.html";
+    });
+
+    document.getElementById("btnBrowse").addEventListener("click", () => {
+    window.location.href = "browsePage.html";   // must match the file name you created
+    });
+
+    document.getElementById("btnFilter").addEventListener("click", () => {
+    window.location.href = "filterPage.html";  // make sure this file exists
+    });
+
+    document.getElementById("btnMealPlanner").addEventListener("click", () => {
+    window.location.href = "mealPlanner.html"; // Must match the file name you create; just added code
+    }); 
+
+    document.getElementById("btnMyRecipes").addEventListener("click", () => {
+        alert("Show My Recipes");
+    });
+</script>
+
+</body>
+</html>
+

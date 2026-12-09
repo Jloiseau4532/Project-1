@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Browse Recipes</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #222;
+            color: #f5f5f5;
+        }
+
+        .page {
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .top-actions {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: 1px solid #777;
+            background: #3a3a3a;
+            color: #f5f5f5;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #555;
+        }
+
+        /* recipe cards grid */
+        .recipe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .recipe-card {
+            border: 1px solid #555;
+            border-radius: 6px;
+            padding: 12px;
+            background: #252525;
+        }
+
+        .recipe-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .recipe-meta {
+            font-size: 14px;
+            color: #ccc;
+            margin-bottom: 8px;
+        }
+
+        .recipe-desc {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <h1>Browse Recipes</h1>
+
+    <div class="top-actions">
+        <button onclick="goBack()">Back to Home</button>
+    </div>
+
+    <div class="recipe-grid" id="recipeGrid">
+        <!-- Cards will be added with JS -->
+    </div>
+</div>
+
+<script>
+    // simple sample data (you can replace with real DB later) Add Database to this part
+    // ---------------- SAMPLE RECIPE DATA -----------------
+const recipes = [
+    {
+        title: "Spicy Garlic Ramen",
+        time: "20 min",
+        difficulty: "medium",
+        diet: [], 
+        meal: "dinner",
+        containsNuts: false,
+        containsDairy: true,
+        containsSeafood: false,
+        desc: "Quick noodle bowl with garlic, chili, broth + egg."
+    },
+    {
+        title: "Vegan Buddha Bowl",
+        time: "25 min",
+        difficulty: "easy",
+        diet: ["vegan", "vegetarian"],
+        meal: "dinner",
+        containsNuts: false,
+        containsDairy: false,
+        containsSeafood: false,
+        desc: "Chickpeas, quinoa, veggies, tahini drizzle."
+    },
+    {
+        title: "Gluten Free Pancakes",
+        time: "15 min",
+        difficulty: "easy",
+        diet: ["gluten-free", "vegetarian"],
+        meal: "breakfast",
+        containsNuts: false,
+        containsDairy: true,
+        containsSeafood: false,
+        desc: "Fluffy GF pancakes with syrup."
+    },
+    {
+        title: "Shrimp Alfredo Pasta",
+        time: "30 min",
+        difficulty: "medium",
+        diet: [],
+        meal: "dinner",
+        containsNuts: false,
+        containsDairy: true,
+        containsSeafood: true,
+        desc: "Creamy garlic alfredo with shrimp + parmesan."
+    
+    },
+    {
+        title: "Quinoa Salad",
+        time: "15 min",
+        difficulty: "easy",
+        diet: ["vegan", "vegetarian", "gluten-free"],
+        meal: "lunch",
+        containsNuts: true,
+        containsDairy: false,
+        containsSeafood: false,
+        desc: "Fresh quinoa salad with veggies and nuts."
+    },
+    {
+        title: "Chicken Stir Fry",
+        time: "25 min",
+        difficulty: "medium",
+        diet: [],
+        meal: "dinner",
+        containsNuts: false,
+        containsDairy: false,
+        containsSeafood: false,
+        desc: "Quick stir fry with chicken and veggies."
+    }
+];
+
+// --------- READ FILTERS SENT FROM FILTERPAGE ---------
+const filters = JSON.parse(localStorage.getItem("recipeFilters") || "{}");
+
+// Main function — returns ONLY recipes matching user-selected filters
+function matchesFilters(recipe) {
+
+    // Dietary Filters (vegan/vegetarian/gluten free)
+    if (filters.diet?.length > 0) {
+        const dietMatch = filters.diet.some(d => recipe.diet.includes(d));
+        if (!dietMatch) return false;
+    }
+
+    // Meal (Breakfast / Dinner)
+    if (filters.meal?.length > 0 && !filters.meal.includes(recipe.meal)) {
+        return false;
+    }
+
+    // Difficulty (easy / medium / hard)
+    if (filters.difficulty?.length > 0 && !filters.difficulty.includes(recipe.difficulty)) {
+        return false;
+    }
+
+    // Ingredient Exclusion Filters
+    if (filters.exclude?.includes("no-nuts") && recipe.containsNuts) return false;
+    if (filters.exclude?.includes("no-dairy") && recipe.containsDairy) return false;
+    if (filters.exclude?.includes("no-seafood") && recipe.containsSeafood) return false;
+
+    return true;
+}
+
+// ---------- DISPLAY FILTERED RECIPES ON SCREEN ----------
+const grid = document.getElementById("recipeGrid");
+// If filters DO NOT exist, show ALL recipes normally
+const visibleRecipes = Object.keys(filters).length > 0 
+                        ? recipes.filter(matchesFilters) 
+                        : recipes;
+
+
+// If nothing matches
+if (visibleRecipes.length === 0) {
+    grid.innerHTML = `<p>No recipes match your filters.</p>`;
+} else {
+    visibleRecipes.forEach(r => {
+        const card = document.createElement("div");
+        card.className = "recipe-card";
+
+        card.innerHTML = `
+            <div class="recipe-title">${r.title}</div>
+            <div class="recipe-meta">${r.time} • ${r.difficulty} • ${r.meal}</div>
+            <div class="recipe-desc">${r.desc}</div>
+        `;
+
+        grid.appendChild(card);
+    });
+}
+    function goBack() {
+        // go back to your main dashboard
+        window.location.href = "displayPage.html"; // change if your file name is different
+    }
+</script>
+</body>
+</html>
